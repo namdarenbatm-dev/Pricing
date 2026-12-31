@@ -1,37 +1,49 @@
 'use strict'
 const $=id=>document.getElementById(id),f=x=>x.toLocaleString('fa-IR',{maximumFractionDigits:2}),digits=s=>s.trim().replace(/[۰-۹٠-٩]/g,x=>x.charCodeAt(0)%16).replace(/٫/g,'.').replace(/[٬,]/g,''),num=s=>/^\d+(\.\d+)?$/.test(digits(s))?Number(digits(s)):NaN,val=k=>num($(k).value),set=(id,t)=>$(id).textContent=t
 const date=i=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeZone:'UTC'}).format(new Date($('start').valueAsNumber+i*86400000))
-const ids=['agent','model','price','qty','dp','rate','start','cash','cap','shape'],names=['فشار بالا','فشار متوسط','فشار کم'],tones=['#d04f42','#ec9b1d','#10a482']
-let rev=false,idx=1,sets,all,c,active,dirty=false,installEvent
+const ids=['agent','model','price','qty','dp','rate','start','cash','cap','shape','budget','end','nmax','early'],names=['فشار بالا','فشار متوسط','فشار کم'],tones=['#d04f42','#ec9b1d','#10a482']
+let fixedBudget=false,pick=false;let rev=false,idx=1,sets,all,c,active,dirty=false,installEvent
 const fresh=()=>defaults.map(days=>({days:[...days],locks:[]}))
 function init(sample){
-sets=fresh();rev=false;idx=sample?2:1;$('filter').value='all'
-const values=['',sample?'Nexgo G25':'',sample?'۲۰٬۰۰۰٬۰۰۰':'',sample?'۱۰':'','۲۰','۳۶',new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran'}).format(new Date()),sample?'۴۰٬۰۰۰٬۰۰۰':'',sample?'۴۵٬۰۰۰٬۰۰۰':'','even']
+fixedBudget=false;pick=false;sets=fresh();rev=false;idx=sample?2:1;$('filter').value='all'
+const values=['',sample?'Nexgo G25':'',sample?'۲۰٬۰۰۰٬۰۰۰':'',sample?'۱۰':'','۲۰','۳۶',new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tehran'}).format(new Date()),sample?'۴۰٬۰۰۰٬۰۰۰':'',sample?'۴۵٬۰۰۰٬۰۰۰':'','even',sample?'۲۱۰٬۰۰۰٬۰۰۰':'','۶۰','4','۱']
 ids.forEach((k,i)=>$(k).value=values[i]);render()
 }
 function data(){
-let p=val('price'),q=val('qty'),dp=val('dp'),r=val('rate'),cash=rev?val('cash'):Infinity,cap=$('cap').value.trim()?val('cap'):Infinity
+let p=val('price'),q=val('qty'),dp=val('dp'),r=val('rate'),limits=rev||fixedBudget,cash=limits&&$('cash').value.trim()?val('cash'):Infinity,cap=$('cap').value.trim()?val('cap'):Infinity
 check($('model').value.trim()&&p>=1&&Number.isSafeInteger(p)&&(rev||q>0&&Number.isSafeInteger(q)),'نام کالا، قیمت و تعداد صحیح و مثبت را وارد کنید.')
 check(dp>=10&&dp<=50,'پیش‌پرداخت باید بین ۱۰ و ۵۰ درصد باشد.')
 check(r>=0&&r<=1000&&Number.isFinite($('start').valueAsNumber),'نرخ سالانه و تاریخ شروع را بررسی کنید.')
-check(!rev||Number.isSafeInteger(cash)&&cash>0&&cap!==Infinity,'برای محاسبه توان خرید، نقدینگی و سقف چک را وارد کنید.')
+const budget=limits&&$('budget').value.trim()?val('budget'):Infinity,end=val('end'),early=val('early'),nmax=val('nmax')
+if(limits){
+check(budget!==Infinity||cash!==Infinity,'بودجه کل یا نقدینگی پیش‌پرداخت را وارد کنید.')
+check(budget===Infinity||Number.isSafeInteger(budget)&&budget>0,'بودجه کل باید عدد صحیح و مثبت باشد.')
+check(cash===Infinity||Number.isSafeInteger(cash)&&cash>0,'نقدینگی اولیه باید عدد صحیح و مثبت باشد.')
+schedules(end,early,nmax)
+}
 check(cap===Infinity||Number.isSafeInteger(cap)&&cap>0,'سقف هر چک باید مبلغ صحیح و مثبت باشد.')
-return {p,q,dp,r,cash,cap,reverse:rev}}
+return {p,q,dp,r,cash,cap,budget,end,early,nmax,limits,reverse:rev}}
 function render(){
-syncCalendar();dirty=false;active=null;$('paper').replaceChildren();set('note','');set('editError','');$('qtyBox').hidden=rev;$('cashBox').hidden=!rev;$('cap').placeholder=rev?'ضروری':'اختیاری'
+syncCalendar();dirty=false;active=null;$('paper').replaceChildren();set('note','');set('editError','');$('qtyBox').hidden=rev;$('cashBox').hidden=!rev&&!fixedBudget;$('generate').hidden=!rev;$('cap').placeholder='اختیاری'
 $('capacity').classList.toggle('active',rev);$('order').classList.toggle('active',!rev)
 $('slider').value=val('dp')||10;set('startFa',$('start').value?date(0):'');set('preHint','')
 $('pdf').disabled=$('print').disabled=$('save').disabled=true
-try{c=data();$('warning').hidden=true;$('board').hidden=false}catch(e){$('warning').hidden=false;set('warning',e.message);$('board').hidden=true;return}
+try{c=data();if(rev&&pick){sets=schedules(c.end,c.early,c.nmax).map(days=>({days,locks:[]}));$('filter').value='all'}$('warning').hidden=true;$('board').hidden=false}catch(e){$('warning').hidden=false;set('warning',e.message);$('board').hidden=true;return}
 all=sets.map(s=>{try{return solve(c,s.days,s.locks,$('shape').value)}catch(e){return {error:e.message}}})
 let best=all.map((a,i)=>({...a,i})).filter(a=>a.fits).sort((a,b)=>b.q-a.q||a.unit-b.unit||a.peak-b.peak)[0]
+if(rev&&pick&&best)idx=best.i;pick=false;
 if($('filter').value!=='all')idx=+$('filter').value
 $('plans').innerHTML=all.map((a,i)=>{
-let days=sets[i].days,custom=days.join()!=defaults[i].join()||sets[i].locks.some(x=>x!=null)
+let days=sets[i].days,custom=days.join()!=(c.limits?schedules(c.end,c.early,c.nmax)[i]:defaults[i]).join()||sets[i].locks.some(x=>x!=null)
 if($('filter').value!=='all'&&i!==idx)return ''
-return '<button class="plan '+(i===idx?'selected':'')+'" style="--tone:'+tones[i]+'" data-id="'+i+'"><div class="line"><b>'+names[i]+'</b><em>'+f(days.at(-1))+' روزه</em></div><small>'+f(days.length)+' چک'+(custom?' · ویرایشی':'')+'</small>'+(a.error?'<small class="bad">'+a.error+'</small>':'<strong>'+f(a.unit)+'</strong><small>هر دستگاه · '+f(a.q)+' عدد</small><footer>بیشترین چک<br>'+f(a.peak)+'</footer>'+(!a.fits?'<span class="bad">بیش از سقف</span>':''))+'</button>'}).join('')
+return '<button class="plan '+(i===idx?'selected':'')+'" style="--tone:'+tones[i]+'" data-id="'+i+'"><div class="line"><b>'+names[i]+'</b><em>'+f(days.at(-1))+' روزه</em></div><small>'+f(days.length)+' چک'+(custom?' · ویرایشی':'')+'</small>'+(a.error?'<small class="bad">'+a.error+'</small>':'<strong>'+(rev?f(a.q)+' دستگاه':f(a.unit))+'</strong><small>'+(rev?'قیمت واحد '+f(a.unit):'هر دستگاه · '+f(a.q)+' عدد')+'</small><footer>'+(c.limits?'<span>کل '+f(a.total)+'</span><span>نقدی '+f(a.pre)+'</span>':'')+'بیشترین چک<br>'+f(a.peak)+'</footer>'+(!a.fits?'<span class="bad">بیش از سقف</span>':''))+'</button>'}).join('')
 $('suggest').innerHTML=best?'<span>پیشنهاد با '+(rev?'بیشترین تعداد و سپس کمترین قیمت':'کمترین قیمت در محدوده مجاز')+' بین سه بسته · '+names[best.i]+'، '+f(best.q)+' دستگاه</span><button data-best="'+best.i+'">'+(idx===best.i?'انتخاب شده':'انتخاب پیشنهاد')+'</button>':'هیچ بسته‌ای با محدودیت‌های فعلی سازگار نیست. تعداد، سقف چک یا پیش‌پرداخت را تغییر دهید.'
 active=all[idx];let a=active
+$('balance').hidden=!!a.error||!c.limits||!Number.isFinite(c.budget)
+if(!$('balance').hidden){
+let left=c.budget-a.total
+$('balance').innerHTML='<div class="line"><b>بودجه کل کارگزار</b><b>'+f(c.budget)+' تومان</b></div><progress max="'+c.budget+'" value="'+a.total+'"></progress><div class="line"><span>مصرف بودجه '+f(a.total/c.budget*100)+'٪</span><b class="'+(left<0?'bad':'')+'">'+(left<0?'کسری ':'مانده ')+f(Math.abs(left))+' تومان</b></div>'
+}
 document.querySelector('.hero').hidden=!!a.error
 $('save').disabled=!!a.error;$('pdf').disabled=$('print').disabled=!a.fits
 $('manual').hidden=!rev||!!a.error;$('more').disabled=rev
@@ -42,14 +54,14 @@ $('donut').style.background='conic-gradient(#56e0ce '+c.dp+'%,#ffffff32 0)'
 $('stats').innerHTML=['پیش‌پرداخت','هزینه اعتبار','جمع قرارداد'].map((l,i)=>'<div><small>'+l+'</small><b>'+f([a.pre,a.cost,a.total][i])+'</b></div>').join('')
 }
 edit(sets[idx].days,a.rows||[],sets[idx].locks)
-if(a.error||!a.fits)set('editError',a.error||'مبلغ یک یا چند چک از سقف عبور کرده است. تا اصلاح شرایط، چاپ غیرفعال است.')
+if(a.error||!a.fits)set('editError',a.error||'بودجه، پیش‌پرداخت یا سقف چک رعایت نشده است. تا اصلاح شرایط، چاپ غیرفعال است.')
 }
 function edit(days,rows,locks){
 $('count').value=days.length;$('first').value=f(days[0]);$('first').disabled=days.length===1;$('last').value=f(days.at(-1))
 $('editor').innerHTML=days.map((day,i)=>{
 let row=rows[i],fixed=!rev&&locks[i]!=null
 return '<div class="entry"><span>چک '+f(i+1)+'</span><label>سررسید شمسی<select class="day">'+Array.from({length:60},(_,j)=>'<option value="'+(j+1)+'" '+(j+1===day?'selected':'')+'>'+date(j+1)+' · روز '+f(j+1)+'</option>').join('')+'</select></label><label>مبلغ چک<input inputmode="numeric" class="amount" value="'+(fixed?f(locks[i]):row?f(row.amount):'')+'" '+(rev?'readonly':'')+'><i style="width:'+(row?100*row.amount/active.peak:0)+'%"></i></label><button class="lock '+(fixed?'locked':'')+'" '+(rev?'disabled':'')+'>'+(fixed?'ثابت':'آزاد')+'</button></div>'}).join('')
-set('how',rev?'تعداد با توجه به سقف هر چک و نقدینگی اولیه محاسبه می‌شود. برای تعیین مبلغ دلخواه ابتدا تعداد پیشنهادی را ثابت کنید.':'تغییر مبلغ، آن چک را ثابت می‌کند. برای محاسبه مجدد روی «ثابت» بزنید تا آزاد شود. سررسید هر چک جداگانه قابل انتخاب است.')
+set('how',rev?'تعداد بر اساس بودجه و محدودیت‌های واردشده محاسبه می‌شود. برای تعیین مبلغ دلخواه ابتدا تعداد پیشنهادی را ثابت کنید.':'تغییر مبلغ، آن چک را ثابت می‌کند. برای محاسبه مجدد روی «ثابت» بزنید تا آزاد شود. سررسید هر چک جداگانه قابل انتخاب است.')
 }
 const entries=()=>[...document.querySelectorAll('.entry')]
 function draft(){let e=entries();return {days:e.map(x=>+x.querySelector('select').value),locks:e.map(x=>x.querySelector('button').classList.contains('locked')?num(x.querySelector('input').value):null)}}
@@ -68,14 +80,15 @@ $('editor').oninput=e=>{if(e.target.matches('input')){format(e.target);let b=e.t
 $('editor').onclick=e=>{if(e.target.matches('button')){e.target.textContent=e.target.classList.toggle('locked')?'ثابت':'آزاد';change()}}
 $('apply').onclick=()=>{let s=draft();if(s.days.length!==+$('count').value||val('last')!==sets[idx].days.at(-1)||s.days.length>1&&val('first')!==sets[idx].days[0])spread();else update(s)}
 $('count').onchange=()=>{$('first').disabled=$('count').value==='1';if(!$('first').disabled&&val('first')>=val('last'))$('first').value=Math.max(1,Math.floor(val('last')/+$('count').value));change()}
-$('first').oninput=$('last').oninput=change;$('spread').onclick=spread;$('cancel').onclick=render;$('reset').onclick=()=>{sets[idx]=fresh()[idx];render()}
-$('fields').oninput=e=>{let k=e.target.id;if(['jy','jm','jd'].includes(k))calendar(val('jy'),val('jm'),val('jd'));if(k==='slider')$('dp').value=f(+e.target.value);if(['price','qty','cash','cap'].includes(k))format(e.target);render()}
+$('first').oninput=$('last').oninput=change;$('spread').onclick=spread;$('cancel').onclick=render;$('reset').onclick=()=>{sets[idx]=c.limits?{days:schedules(c.end,c.early,c.nmax)[idx],locks:[]}:fresh()[idx];render()}
+$('fields').oninput=e=>{let k=e.target.id;if(['jy','jm','jd'].includes(k))calendar(val('jy'),val('jm'),val('jd'));if(k==='slider')$('dp').value=f(+e.target.value);if(['price','qty','cash','cap','budget'].includes(k))format(e.target);if(rev&&['end','early','nmax'].includes(k))pick=true;render()}
 function choose(i){idx=i;$('filter').value='all';render()}
 $('plans').onclick=e=>{let b=e.target.closest('button');if(b)choose(+b.dataset.id)}
 $('suggest').onclick=e=>{if(e.target.dataset.best)choose(+e.target.dataset.best)}
 $('filter').onchange=render
-$('capacity').onclick=()=>{if(!rev){if(sets.some(s=>s.locks.some(x=>x!=null))&&!confirm('برای محاسبه تعداد جدید، مبالغ ثابت آزاد شوند؟'))return;sets.forEach(s=>s.locks=[]);rev=true;render()}}
-$('order').onclick=$('manual').onclick=()=>{if(rev&&active?.q)$('qty').value=f(active.q);rev=false;render()}
+$('capacity').onclick=()=>{if(!rev){if(sets.some(s=>s.locks.some(x=>x!=null))&&!confirm('برای محاسبه تعداد جدید، مبالغ ثابت آزاد شوند؟'))return;sets.forEach(s=>s.locks=[]);fixedBudget=false;rev=true;pick=true;render()}}
+$('generate').onclick=()=>{pick=true;render();($( 'board').hidden?$('warning'):$('plans')).scrollIntoView({behavior:'smooth',block:'start'})}
+$('order').onclick=$('manual').onclick=e=>{fixedBudget=e.currentTarget.id==='manual';if(rev&&active?.q)$('qty').value=f(active.q);rev=false;render()}
 $('example').onclick=()=>init(true);$('clear').onclick=()=>init(false)
 function say(t){set('note',t)}
 $('less').onclick=()=>{$('dp').value=f(Math.max(10,c.dp-5));render();say('پیش‌پرداخت '+f(val('dp'))+'٪ است. حداقل مجاز ۱۰٪ است.')}
@@ -89,17 +102,17 @@ if(n>=4||t<=n)return say('امکان افزودن چک نیست. پیش‌پرد
 let days=Array.from({length:n+1},(_,i)=>Math.round(t*(i+1)/(n+1)))
 if(update({days,locks:[]}))say('یک چک به برنامه اضافه شد. بیشترین مبلغ را دوباره بررسی کنید.')}
 $('cheaper').onclick=()=>{let a=all.map((x,i)=>({...x,i})).filter(x=>x.fits&&x.q===active.q&&x.unit<active.unit).sort((x,y)=>x.unit-y.unit)[0];if(a){choose(a.i);say('بسته ارزان‌تر برای همین تعداد انتخاب شد.')}else say('گزینه ارزان‌تری برای همین تعداد در سه بسته موجود نیست.')}
-$('more').onclick=()=>{if(!active.q)return;try{let a=compute({...c,q:c.q+1},sets[idx].days,sets[idx].locks,$('shape').value);if(!a.fits)return say('افزودن یک دستگاه از سقف چک عبور می‌کند.');$('qty').value=f(a.q);render();say('یک دستگاه به سفارش اضافه شد.')}catch(e){say(e.message)}}
+$('more').onclick=()=>{if(!active.q)return;try{let a=compute({...c,q:c.q+1},sets[idx].days,sets[idx].locks,$('shape').value);if(!a.fits)return say('افزودن یک دستگاه از محدودیت‌های پرداخت عبور می‌کند.');$('qty').value=f(a.q);render();say('یک دستگاه به سفارش اضافه شد.')}catch(e){say(e.message)}}
 function modal(t,msg){set('modalTitle',t);set('content',msg);$('modal').showModal()}
 $('close').onclick=()=>$('modal').close()
 let key='pricing.local.v1'
 function saved(){return JSON.parse(localStorage.getItem(key)||'[]')}
-$('save').onclick=()=>{try{let list=saved();list.unshift({values:ids.map(k=>$(k).value),rev,sets,idx,total:active.total,q:active.q});localStorage.setItem(key,JSON.stringify(list));modal('پیشنهاد ذخیره شد','این پیشنهاد در همین مرورگر و دستگاه در «پیشنهادهای من» در دسترس است. پاک کردن داده‌های مرورگر، پیشنهادها را حذف می‌کند.')}catch{modal('ذخیره نشد','فضای ذخیره‌سازی مرورگر در دسترس نیست.')}}
+$('save').onclick=()=>{try{let list=saved();list.unshift({values:ids.map(k=>$(k).value),rev,fixedBudget,sets,idx,total:active.total,q:active.q});localStorage.setItem(key,JSON.stringify(list));modal('پیشنهاد ذخیره شد','این پیشنهاد در همین مرورگر و دستگاه در «پیشنهادهای من» در دسترس است. پاک کردن داده‌های مرورگر، پیشنهادها را حذف می‌کند.')}catch{modal('ذخیره نشد','فضای ذخیره‌سازی مرورگر در دسترس نیست.')}}
 $('history').onclick=()=>{let list;try{list=saved()}catch{return modal('خطا','امکان دسترسی به حافظه وجود ندارد.')}
 modal('پیشنهادهای من',list.length?'':'هنوز پیشنهادی روی این دستگاه ذخیره نشده است.')
 list.forEach((v,i)=>{let item=document.createElement('div');item.className='saved';item.textContent=[v.values[0],v.values[1],f(v.q)+' عدد',names[v.idx],f(v.total)+' تومان'].filter(Boolean).join(' · ')
 let open=document.createElement('button'),remove=document.createElement('button');open.textContent='باز کردن';remove.textContent='حذف'
-open.onclick=()=>{ids.forEach((k,j)=>$(k).value=v.values[j]);rev=v.rev;sets=v.sets;idx=v.idx;$('filter').value='all';$('modal').close();render()}
+open.onclick=()=>{ids.forEach((k,j)=>$(k).value=v.values[j]??['','۶۰','4','۱'][j-10]);fixedBudget=!!v.fixedBudget;pick=false;rev=v.rev;sets=v.sets;idx=v.idx;$('filter').value='all';$('modal').close();render()}
 remove.onclick=()=>{if(confirm('این پیشنهاد از دستگاه حذف شود؟')){list.splice(i,1);localStorage.setItem(key,JSON.stringify(list));$('modal').close();$('history').click()}}
 item.append(document.createElement('br'),open,remove);$('content').append(item)})}
 $('print').onclick=()=>{if(dirty||!active?.fits)return

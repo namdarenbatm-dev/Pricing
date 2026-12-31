@@ -8,6 +8,11 @@
 #guide li:before{content:counter(step,persian);position:absolute;right:0;top:14px;background:#e6f2ff;color:#074b92;border-radius:50%;width:30px;text-align:center;line-height:30px}
 #guide b{display:block;color:#093b70}
 #guide p{background:#e5f6f2;color:#075c56;padding:12px 16px;margin:14px 20px 20px;border-radius:12px;font-size:15px}
+#cashBox{display:grid;gap:8px;padding:12px;background:#eff6ff;border-radius:12px}
+#cashBox small{font-size:13px}#budget{font-size:20px;color:#064789}
+#balance{background:white;border:1px solid #d6e5f6;padding:14px 18px;border-radius:14px}
+#balance progress{display:block;width:100%;accent-color:#008779;margin:7px 0;height:12px}
+#plans .plan footer span{display:block;color:#114687}
 </style></head><body>
 <div id="splash"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong><span>طراحی مدل فروش</span><i></i></div>
 <script>setTimeout(()=>document.getElementById('splash').remove(),5000)</script>
@@ -17,23 +22,30 @@
 <h2>شرایط سفارش</h2><div class="switch"><button id="order">تعداد مشخص</button><button id="capacity">توان خرید</button></div>
 <div id="fields">
 <label>نام کارگزار<input id="agent" placeholder="اختیاری"></label>
+<div id="cashBox" hidden>
+<label>بودجه کل کارگزار (تومان)<input id="budget" inputmode="numeric" placeholder="حداکثر مبلغ قرارداد"></label>
+<small>جمع پیش‌پرداخت و همه چک‌ها، با هزینه اعتبار</small>
+<label>حداکثر نقدینگی برای پیش‌پرداخت<input id="cash" inputmode="numeric" placeholder="اختیاری"></label>
+<div class="pair"><label>تسویه تا روز<input id="end" inputmode="numeric"></label><label>حداکثر چک<select id="nmax"><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></label></div>
+<label>اولین چک زودتر از این روز نباشد<input id="early" inputmode="numeric" placeholder="مثلاً ۱۵"></label>
+</div>
 <label>نوع و مدل کالا<input id="model" placeholder="نام کالا" list="models"><datalist id="models"><option>Nexgo G25</option><option>PAX A8900</option><option>Nexgo T25</option><option>کشلس</option></datalist></label>
 <div class="pair"><label>قیمت نقدی واحد<input id="price" inputmode="numeric"></label><label id="qtyBox">تعداد<input id="qty" inputmode="numeric"></label></div>
 <div class="line"><b>پیش‌پرداخت</b><div class="percent"><input aria-label="درصد پیش‌پرداخت" id="dp" inputmode="decimal">٪</div></div>
 <input type="range" min="10" max="50" step="1" id="slider" aria-label="انتخاب پیش‌پرداخت"><div class="line limits"><span>۱۰٪</span><span id="preHint"></span><span>۵۰٪</span></div>
 <div class="pair"><label>نرخ سالانه (٪)<input id="rate" inputmode="decimal"></label><button id="today" type="button">امروز</button></div><div>تاریخ شروع قرارداد شمسی<div id="jalali"><select id="jd" aria-label="روز"></select><select id="jm" aria-label="ماه"></select><select id="jy" aria-label="سال"></select></div><input hidden type="date" id="start"></div>
 <small id="startFa"></small>
-<label id="cashBox">نقدینگی اولیه<input id="cash" inputmode="numeric"></label>
+
 <label>سقف مبلغ هر چک<input id="cap" placeholder="اختیاری" inputmode="numeric"></label>
 <label>توزیع اصل اعتبار<select id="shape"><option value="even">مساوی</option><option value="up">پلکانی صعودی</option><option value="down">پلکانی نزولی</option></select></label>
-</div><details><summary>روش محاسبه و محدودیت‌ها</summary>از مبلغ نقدی سفارش، پیش‌پرداخت کم می‌شود. سود ساده هر سهم بر اساس نرخ سالانه و تعداد روز تا سررسید با سال ۳۶۵ روزه محاسبه می‌شود. سهم‌های پلکانی با وزن‌های متوالی ۱ تا تعداد چک یا برعکس تقسیم می‌شوند. مبلغ ثابت چک شامل سود است و ارزش نقدی آن از مانده کسر می‌شود. گرد کردن در حد تومان است. فشار هر الگو نسبی است و نشان‌دهنده اعتبارسنجی کارگزار نیست. سقف چک برای هر چک جداگانه بررسی می‌شود.</details>
+</div><button id="generate" class="primary" hidden>تولید سناریوها</button><details><summary>روش محاسبه و محدودیت‌ها</summary>از مبلغ نقدی سفارش، پیش‌پرداخت کم می‌شود. سود ساده هر سهم بر اساس نرخ سالانه و تعداد روز تا سررسید با سال ۳۶۵ روزه محاسبه می‌شود. سهم‌های پلکانی با وزن‌های متوالی ۱ تا تعداد چک یا برعکس تقسیم می‌شوند. مبلغ ثابت چک شامل سود است و ارزش نقدی آن از مانده کسر می‌شود. گرد کردن در حد تومان است. فشار هر الگو نسبی است و نشان‌دهنده اعتبارسنجی کارگزار نیست. سقف چک برای هر چک جداگانه بررسی می‌شود.</details>
 </aside>
 <div class="stack"><div id="warning" class="card" hidden></div>
 <div id="board" class="stack">
 <div class="line"><h2>مقایسه شرایط پرداخت</h2><select id="filter" aria-label="فیلتر فشار"><option value="all">همه سناریوها</option><option value="0">فشار بالا</option><option value="1">فشار متوسط</option><option value="2">فشار کم</option></select></div>
 <div id="plans"></div>
 <div id="suggest" class="line"></div>
-<section class="hero"><div class="line"><div><span>قیمت اعتباری هر دستگاه</span><div><strong id="unit"></strong> تومان</div><small id="delta"></small></div><div id="donut"><b id="pct"></b><small>پیش‌پرداخت</small></div></div><div id="stats"></div></section>
+<section id="balance" hidden></section><section class="hero"><div class="line"><div><span>قیمت اعتباری هر دستگاه</span><div><strong id="unit"></strong> تومان</div><small id="delta"></small></div><div id="donut"><b id="pct"></b><small>پیش‌پرداخت</small></div></div><div id="stats"></div></section>
 <section class="card" id="chart"></section><section class="card"><div class="line"><h2>برنامه چک‌ها</h2><button id="reset">بازگشت به الگو</button></div>
 <div class="modifiers"><label>تعداد چک<select id="count"><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></label><label>اولین چک (روز)<input id="first" inputmode="numeric"></label><label>تسویه (روز)<input id="last" inputmode="numeric"></label><button id="spread">تنظیم فاصله‌ها</button></div>
 <div id="editor"></div><div id="editError" role="alert"></div>
@@ -44,13 +56,13 @@
 <dialog id="guide" aria-labelledby="guideTitle">
 <form method="dialog" class="line"><h2 id="guideTitle">راهنمای طراحی مدل فروش</h2><button autofocus>بستن</button></form>
 <ol>
-<li><b>روش فروش را انتخاب کن</b>اگر تعداد دستگاه را می‌دانی، «تعداد مشخص» را بزن. اگر کارگزار بودجه‌اش را گفته، «توان خرید» را بزن و نقدینگی اولیه و سقف هر چک را وارد کن.</li>
+<li><b>روش فروش را انتخاب کن</b>اگر تعداد دستگاه را می‌دانی، «تعداد مشخص» را بزن. اگر کارگزار بودجه‌اش را گفته، «توان خرید» را بزن و بودجه کل قرارداد را وارد کن. نقدینگی پیش‌پرداخت و سقف هر چک اختیاری‌اند. زمان تسویه، اولین روز مجاز و حداکثر تعداد چک را تعیین کن و «تولید سناریوها» را بزن.</li>
 <li><b>شرایط را وارد کن</b>مدل کالا، قیمت نقدی به تومان، نرخ سالانه و تاریخ شروع شمسی را وارد کن. پیش‌پرداخت را بین ۱۰ تا ۵۰ درصد تنظیم کن.</li>
 <li><b>بسته‌ها را مقایسه کن</b>برای هر بسته، قیمت واحد و بزرگ‌ترین چک را ببین. الگوهای اولیه فشار بالا، متوسط و کم به‌ترتیب ۳۰، ۴۵ و ۶۰ روزه‌اند. روی بسته دلخواه یا «انتخاب پیشنهاد» بزن.</li>
 <li><b>چک‌ها را با کارگزار تنظیم کن</b>در «توان خرید» ابتدا «ویرایش مبلغ با تعداد ثابت» را بزن. تاریخ یا مبلغ چک را تغییر بده و «اعمال تغییرات» را بزن. مبلغ ویرایش‌شده ثابت می‌ماند و مانده بین چک‌های آزاد تقسیم می‌شود. برای آزاد کردن مبلغ روی «ثابت» بزن. آخرین چک باید حداکثر روز ۶۰ باشد.</li>
 <li><b>پیشنهاد را تحویل بده</b>بعد از بررسی مبلغ کل و سررسیدها، «PDF کارگزار» را بزن. اگر دکمه غیرفعال است، تغییرات را اعمال کن و هشدار سقف چک‌ها را بررسی کن. «ذخیره» پیشنهاد را در «پیشنهادهای من» در همین مرورگر نگه می‌دارد.</li>
 </ol>
-<p><b>برای تمرین</b>«مثال عددی» و سپس «توان خرید» را بزن. با ۴۰ میلیون تومان نقدینگی و سقف ۴۵ میلیون تومان برای هر چک، بسته ۶۰ روزه خرید ۱۰ دستگاه را پیشنهاد می‌دهد. مثال عددی ورودی‌های فعلی را جایگزین می‌کند.</p>
+<p><b>برای تمرین</b>«مثال عددی» و سپس «توان خرید» را بزن. با بودجه کل ۲۱۰ میلیون تومان، ۴۰ میلیون تومان نقدینگی و سقف ۴۵ میلیون تومان برای هر چک، بسته ۶۰ روزه خرید ۱۰ دستگاه را پیشنهاد می‌دهد. مثال عددی ورودی‌های فعلی را جایگزین می‌کند.</p>
 </dialog><script>document.getElementById('help').onclick=()=>{const d=document.getElementById('guide');d.showModal();d.scrollTop=0}</script>
 <dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="close">بستن</button></div><div id="content"></div></dialog>
-<div id="paper"></div><script src="engine.js"></script><script src="calendar.js"></script><script src="proposal.js"></script><script src="app.js"></script></body></html>
+<div id="paper"></div><script src="engine.js?v=5"></script><script src="calendar.js"></script><script src="proposal.js"></script><script src="app.js?v=5"></script></body></html>
