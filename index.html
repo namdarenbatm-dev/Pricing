@@ -1,0 +1,35 @@
+<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pricing</title><meta name="theme-color" content="#073b78"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head><body>
+<div id="splash"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong><span>طراحی مدل فروش</span><i></i></div>
+<script>setTimeout(()=>document.getElementById('splash').remove(),5000)</script>
+<header><nav><div class="brand"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong></div><div class="actions"><button id="install">نصب برنامه</button><button id="history">پیشنهادهای من</button><button id="save">ذخیره</button><button id="print">چاپ</button><button class="primary" id="pdf">PDF کارگزار</button></div></nav></header>
+<main><div class="title"><div><h1>طراحی مدل فروش</h1><small>فروش اعتباری کارگزاران  /  همه مبالغ به تومان</small></div><div class="actions"><button id="example">مثال عددی</button><button id="clear">پاک‌سازی</button></div></div>
+<div class="layout"><aside class="card">
+<h2>شرایط سفارش</h2><div class="switch"><button id="order">تعداد مشخص</button><button id="capacity">توان خرید</button></div>
+<div id="fields">
+<label>نام کارگزار<input id="agent" placeholder="اختیاری"></label>
+<label>نوع و مدل کالا<input id="model" placeholder="نام کالا" list="models"><datalist id="models"><option>Nexgo G25</option><option>PAX A8900</option><option>Nexgo T25</option><option>کشلس</option></datalist></label>
+<div class="pair"><label>قیمت نقدی واحد<input id="price" inputmode="numeric"></label><label id="qtyBox">تعداد<input id="qty" inputmode="numeric"></label></div>
+<div class="line"><b>پیش‌پرداخت</b><div class="percent"><input aria-label="درصد پیش‌پرداخت" id="dp" inputmode="decimal">٪</div></div>
+<input type="range" min="10" max="50" step="1" id="slider" aria-label="انتخاب پیش‌پرداخت"><div class="line limits"><span>۱۰٪</span><span id="preHint"></span><span>۵۰٪</span></div>
+<div class="pair"><label>نرخ سالانه (٪)<input id="rate" inputmode="decimal"></label><button id="today" type="button">امروز</button></div><div>تاریخ شروع قرارداد شمسی<div id="jalali"><select id="jd" aria-label="روز"></select><select id="jm" aria-label="ماه"></select><select id="jy" aria-label="سال"></select></div><input hidden type="date" id="start"></div>
+<small id="startFa"></small>
+<label id="cashBox">نقدینگی اولیه<input id="cash" inputmode="numeric"></label>
+<label>سقف مبلغ هر چک<input id="cap" placeholder="اختیاری" inputmode="numeric"></label>
+<label>توزیع اصل اعتبار<select id="shape"><option value="even">مساوی</option><option value="up">پلکانی صعودی</option><option value="down">پلکانی نزولی</option></select></label>
+</div><details><summary>روش محاسبه و محدودیت‌ها</summary>از مبلغ نقدی سفارش، پیش‌پرداخت کم می‌شود. سود ساده هر سهم بر اساس نرخ سالانه و تعداد روز تا سررسید با سال ۳۶۵ روزه محاسبه می‌شود. سهم‌های پلکانی با وزن‌های متوالی ۱ تا تعداد چک یا برعکس تقسیم می‌شوند. مبلغ ثابت چک شامل سود است و ارزش نقدی آن از مانده کسر می‌شود. گرد کردن در حد تومان است. فشار هر الگو نسبی است و نشان‌دهنده اعتبارسنجی کارگزار نیست. سقف چک برای هر چک جداگانه بررسی می‌شود.</details>
+</aside>
+<div class="stack"><div id="warning" class="card" hidden></div>
+<div id="board" class="stack">
+<div class="line"><h2>مقایسه شرایط پرداخت</h2><select id="filter" aria-label="فیلتر فشار"><option value="all">همه سناریوها</option><option value="0">فشار بالا</option><option value="1">فشار متوسط</option><option value="2">فشار کم</option></select></div>
+<div id="plans"></div>
+<div id="suggest" class="line"></div>
+<section class="hero"><div class="line"><div><span>قیمت اعتباری هر دستگاه</span><div><strong id="unit"></strong> تومان</div><small id="delta"></small></div><div id="donut"><b id="pct"></b><small>پیش‌پرداخت</small></div></div><div id="stats"></div></section>
+<section class="card" id="chart"></section><section class="card"><div class="line"><h2>برنامه چک‌ها</h2><button id="reset">بازگشت به الگو</button></div>
+<div class="modifiers"><label>تعداد چک<select id="count"><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></label><label>اولین چک (روز)<input id="first" inputmode="numeric"></label><label>تسویه (روز)<input id="last" inputmode="numeric"></label><button id="spread">تنظیم فاصله‌ها</button></div>
+<div id="editor"></div><div id="editError" role="alert"></div>
+<div class="actions"><button class="primary" id="apply">اعمال تغییرات</button><button id="cancel">لغو ویرایش</button><button id="manual">ویرایش مبلغ با تعداد ثابت</button></div>
+<p class="hint" id="how"></p></section>
+<section class="card"><h2>تنظیم سریع برای مذاکره</h2><div class="actions quick"><button id="less">۵٪ پیش‌پرداخت کمتر</button><button id="lighter">چک سبک‌تر</button><button id="breath">۵ روز تنفس بیشتر</button><button id="cheaper">کاهش قیمت</button><button id="more">افزایش تعداد</button></div><p id="note" role="status"></p></section>
+</div></div></div></main>
+<dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="close">بستن</button></div><div id="content"></div></dialog>
+<div id="paper"></div><script src="engine.js"></script><script src="calendar.js"></script><script src="proposal.js"></script><script src="app.js"></script></body></html>
