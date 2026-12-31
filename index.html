@@ -1,7 +1,17 @@
-<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pricing</title><meta name="theme-color" content="#073b78"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pricing</title><meta name="theme-color" content="#073b78"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><style>
+#help{color:#064789;background:#eef6ff;border-color:#bdd8f2;font-weight:bold}
+#guide{padding:0;width:min(94vw,560px);max-height:86vh;overscroll-behavior:contain}
+#guide form{padding:14px 20px;background:#073b78;color:white;position:sticky;top:0;z-index:1}
+#guide button{color:#073b78}
+#guide ol{list-style:none;padding:0 20px;margin:6px 0;counter-reset:step}
+#guide li{padding:12px 42px 12px 0;position:relative;counter-increment:step;border-bottom:1px solid #e6edf6;line-height:1.75;color:#405876}
+#guide li:before{content:counter(step,persian);position:absolute;right:0;top:14px;background:#e6f2ff;color:#074b92;border-radius:50%;width:30px;text-align:center;line-height:30px}
+#guide b{display:block;color:#093b70}
+#guide p{background:#e5f6f2;color:#075c56;padding:12px 16px;margin:14px 20px 20px;border-radius:12px;font-size:15px}
+</style></head><body>
 <div id="splash"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong><span>طراحی مدل فروش</span><i></i></div>
 <script>setTimeout(()=>document.getElementById('splash').remove(),5000)</script>
-<header><nav><div class="brand"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong></div><div class="actions"><button id="install">نصب برنامه</button><button id="history">پیشنهادهای من</button><button id="save">ذخیره</button><button id="print">چاپ</button><button class="primary" id="pdf">PDF کارگزار</button></div></nav></header>
+<header><nav><div class="brand"><img src="logo.png" alt="توسن تکنو"><strong>Pricing</strong></div><div class="actions"><button id="help" aria-haspopup="dialog">راهنما</button><button id="install">نصب برنامه</button><button id="history">پیشنهادهای من</button><button id="save">ذخیره</button><button id="print">چاپ</button><button class="primary" id="pdf">PDF کارگزار</button></div></nav></header>
 <main><div class="title"><div><h1>طراحی مدل فروش</h1><small>فروش اعتباری کارگزاران  /  همه مبالغ به تومان</small></div><div class="actions"><button id="example">مثال عددی</button><button id="clear">پاک‌سازی</button></div></div>
 <div class="layout"><aside class="card">
 <h2>شرایط سفارش</h2><div class="switch"><button id="order">تعداد مشخص</button><button id="capacity">توان خرید</button></div>
@@ -31,5 +41,16 @@
 <p class="hint" id="how"></p></section>
 <section class="card"><h2>تنظیم سریع برای مذاکره</h2><div class="actions quick"><button id="less">۵٪ پیش‌پرداخت کمتر</button><button id="lighter">چک سبک‌تر</button><button id="breath">۵ روز تنفس بیشتر</button><button id="cheaper">کاهش قیمت</button><button id="more">افزایش تعداد</button></div><p id="note" role="status"></p></section>
 </div></div></div></main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<form method="dialog" class="line"><h2 id="guideTitle">راهنمای طراحی مدل فروش</h2><button autofocus>بستن</button></form>
+<ol>
+<li><b>روش فروش را انتخاب کن</b>اگر تعداد دستگاه را می‌دانی، «تعداد مشخص» را بزن. اگر کارگزار بودجه‌اش را گفته، «توان خرید» را بزن و نقدینگی اولیه و سقف هر چک را وارد کن.</li>
+<li><b>شرایط را وارد کن</b>مدل کالا، قیمت نقدی به تومان، نرخ سالانه و تاریخ شروع شمسی را وارد کن. پیش‌پرداخت را بین ۱۰ تا ۵۰ درصد تنظیم کن.</li>
+<li><b>بسته‌ها را مقایسه کن</b>برای هر بسته، قیمت واحد و بزرگ‌ترین چک را ببین. الگوهای اولیه فشار بالا، متوسط و کم به‌ترتیب ۳۰، ۴۵ و ۶۰ روزه‌اند. روی بسته دلخواه یا «انتخاب پیشنهاد» بزن.</li>
+<li><b>چک‌ها را با کارگزار تنظیم کن</b>در «توان خرید» ابتدا «ویرایش مبلغ با تعداد ثابت» را بزن. تاریخ یا مبلغ چک را تغییر بده و «اعمال تغییرات» را بزن. مبلغ ویرایش‌شده ثابت می‌ماند و مانده بین چک‌های آزاد تقسیم می‌شود. برای آزاد کردن مبلغ روی «ثابت» بزن. آخرین چک باید حداکثر روز ۶۰ باشد.</li>
+<li><b>پیشنهاد را تحویل بده</b>بعد از بررسی مبلغ کل و سررسیدها، «PDF کارگزار» را بزن. اگر دکمه غیرفعال است، تغییرات را اعمال کن و هشدار سقف چک‌ها را بررسی کن. «ذخیره» پیشنهاد را در «پیشنهادهای من» در همین مرورگر نگه می‌دارد.</li>
+</ol>
+<p><b>برای تمرین</b>«مثال عددی» و سپس «توان خرید» را بزن. با ۴۰ میلیون تومان نقدینگی و سقف ۴۵ میلیون تومان برای هر چک، بسته ۶۰ روزه خرید ۱۰ دستگاه را پیشنهاد می‌دهد. مثال عددی ورودی‌های فعلی را جایگزین می‌کند.</p>
+</dialog><script>document.getElementById('help').onclick=()=>{const d=document.getElementById('guide');d.showModal();d.scrollTop=0}</script>
 <dialog id="modal"><div class="line"><h2 id="modalTitle"></h2><button id="close">بستن</button></div><div id="content"></div></dialog>
 <div id="paper"></div><script src="engine.js"></script><script src="calendar.js"></script><script src="proposal.js"></script><script src="app.js"></script></body></html>

@@ -1,4 +1,4 @@
-const key='pricing-'+self.registration.scope+'-v3';
+const key='pricing-'+self.registration.scope+'-v4';
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(['./','./index.html','./style.css','./calendar.js','./proposal.js','./app.js','./engine.js','./logo.png','./yekan.ttf','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
